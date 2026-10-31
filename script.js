@@ -1,4 +1,4 @@
-// Ye Sheng — Lab 9
+// Ye Sheng — Lab 10
 
 /* Lab9 test code
 console.log("1. Starting");
@@ -7,6 +7,42 @@ setTimeout(function () {
 }, 1000);
 console.log("3. This runs immediately");
 */
+
+// ===== Lab 10: localStorage feature detection + safe helpers =====
+const canUseStorage = (() => {
+  if (typeof localStorage === "undefined") return false;
+  try {
+    const testKey = "__lab10_test__";
+    localStorage.setItem(testKey, "1");
+    localStorage.removeItem(testKey);
+    return true;
+  } catch (error) {
+    return false;
+  }
+})();
+
+function storageGet(key) {
+  if (!canUseStorage) return null;
+  try {
+    return localStorage.getItem(key);
+  } catch (error) {
+    return null;
+  }
+}
+
+function storageSet(key, value) {
+  if (!canUseStorage) return;
+  try {
+    localStorage.setItem(key, value);
+  } catch (error) {
+    // Storage blocked or quota exceeded — fail silently, page still works
+  }
+}
+
+// ===== Lab 10 Part 2: apply saved theme immediately on load =====
+if (storageGet("theme") === "dark") {
+  document.body.classList.add("dark");
+}
 
 // ===== Lab 7 Part 2: Variables, data types, operators, template literals =====
 const name = "Ada";
@@ -39,11 +75,15 @@ function updateLikeDisplay(count) {
 
 // Part 5 / Graduate: closure-based counter — likes is private
 function createLikeCounter() {
-  let likes = 0; // private — not reachable from outside
+  // Lab 10 Part 1: restore saved count on load
+  // getItem returns a string or null; Number(null) is NaN, Number("0") is 0
+  let likes = Number(storageGet("likes")) || 0;
 
   return {
     increment() {
       likes = likes + 1;
+      // Lab 10 Part 1: save the new count every time it changes
+      storageSet("likes", likes);
       updateLikeDisplay(likes);
     },
     getLikes() {
@@ -54,7 +94,7 @@ function createLikeCounter() {
 
 const counter = createLikeCounter();
 
-// Initialize display to 0 likes, keeps UI in sync
+// Initialize display with the saved count, keeps UI in sync
 updateLikeDisplay(counter.getLikes());
 
 // Named function for the click handler (Part 1: split logic into named functions)
@@ -89,15 +129,51 @@ if (goalsList) {
   console.warn("goals-list not found on this page");
 }
 
-// ===== Lab 7 Part 4 / Lab 8: Dark mode toggle =====
+// ===== Lab 7 Part 4 / Lab 8 / Lab 10 Part 2: Dark mode toggle + persistence =====
 const themeBtn = document.querySelector("#theme-btn");
 
 if (themeBtn) {
   themeBtn.addEventListener("click", function () {
     document.body.classList.toggle("dark");
+
+    // Lab 10 Part 2: remember the visitor's choice
+    const isDark = document.body.classList.contains("dark");
+    storageSet("theme", isDark ? "dark" : "light");
   });
 } else {
   console.warn("theme-btn not found on this page");
+}
+
+// ===== Lab 10 Part 3: Geolocation API =====
+const locationBtn = document.querySelector("#location-btn");
+const locationDisplay = document.querySelector("#location-display");
+
+if (locationBtn && locationDisplay) {
+  locationBtn.addEventListener("click", function () {
+    // Part 4: feature detection — older or privacy-focused browsers
+    if (!("geolocation" in navigator)) {
+      locationDisplay.textContent = "Geolocation isn't supported.";
+      return;
+    }
+
+    locationDisplay.textContent = "Requesting location...";
+
+    navigator.geolocation.getCurrentPosition(
+      // Success callback
+      function (position) {
+        const lat = position.coords.latitude.toFixed(2);
+        const lon = position.coords.longitude.toFixed(2);
+        locationDisplay.textContent = `You're near ${lat}, ${lon}`;
+      },
+      // Error callback — permission denied, timeout, or unavailable
+      function (error) {
+        locationDisplay.textContent = "Location access was denied.";
+        console.warn(error);
+      }
+    );
+  });
+} else {
+  console.warn("location button/display not found on this page");
 }
 
 // ===== Lab 9 Part 2 & 3: Promise + async/await =====
