@@ -1,4 +1,4 @@
-// Ye Sheng — Lab 10
+// Ye Sheng — Lab 11
 
 /* Lab9 test code
 console.log("1. Starting");
@@ -9,7 +9,7 @@ console.log("3. This runs immediately");
 */
 
 // ===== Lab 10: localStorage feature detection + safe helpers =====
-const canUseStorage = (() => {
+const canUseStorage: boolean = (() => {
   if (typeof localStorage === "undefined") return false;
   try {
     const testKey = "__lab10_test__";
@@ -21,7 +21,7 @@ const canUseStorage = (() => {
   }
 })();
 
-function storageGet(key) {
+function storageGet(key: string): string | null {
   if (!canUseStorage) return null;
   try {
     return localStorage.getItem(key);
@@ -30,7 +30,7 @@ function storageGet(key) {
   }
 }
 
-function storageSet(key, value) {
+function storageSet(key: string, value: string): void {
   if (!canUseStorage) return;
   try {
     localStorage.setItem(key, value);
@@ -45,19 +45,24 @@ if (storageGet("theme") === "dark") {
 }
 
 // ===== Lab 7 Part 2: Variables, data types, operators, template literals =====
-const name = "Ada";
-let labsCompleted = 6;
-let isEnrolled = false;
+const userName: string = "Ada";
+let labsCompleted: number = 6;
+let isEnrolled: boolean = false;
 labsCompleted = labsCompleted + 1;
-console.log(`${name} has completed ${labsCompleted} labs.`);
+console.log(`${userName} has completed ${labsCompleted} labs.`);
 
 // ===== Lab 8 Part 1 & 3 & 5: Like counter (Graduate Extension: closure version) =====
+interface LikeCounter {
+  increment(): void;
+  getLikes(): number;
+}
+
 const likeBtn = document.querySelector("#like-btn");
 const likeCount = document.querySelector("#like-count");
 const likeMessage = document.querySelector("#like-message");
 
 // Part 3: update display and reward message
-function updateLikeDisplay(count) {
+function updateLikeDisplay(count: number): void {
   if (likeCount) {
     likeCount.textContent = `${count} likes`;
   }
@@ -74,31 +79,31 @@ function updateLikeDisplay(count) {
 }
 
 // Part 5 / Graduate: closure-based counter — likes is private
-function createLikeCounter() {
+function createLikeCounter(): LikeCounter {
   // Lab 10 Part 1: restore saved count on load
   // getItem returns a string or null; Number(null) is NaN, Number("0") is 0
-  let likes = Number(storageGet("likes")) || 0;
+  let likes: number = Number(storageGet("likes")) || 0;
 
   return {
-    increment() {
+    increment(): void {
       likes = likes + 1;
       // Lab 10 Part 1: save the new count every time it changes
-      storageSet("likes", likes);
+      storageSet("likes", likes.toString());
       updateLikeDisplay(likes);
     },
-    getLikes() {
+    getLikes(): number {
       return likes;
     }
   };
 }
 
-const counter = createLikeCounter();
+const counter: LikeCounter = createLikeCounter();
 
 // Initialize display with the saved count, keeps UI in sync
 updateLikeDisplay(counter.getLikes());
 
 // Named function for the click handler (Part 1: split logic into named functions)
-function handleLikeClick() {
+function handleLikeClick(): void {
   counter.increment();
 }
 
@@ -110,7 +115,7 @@ if (likeBtn) {
 }
 
 // ===== Lab 8 Part 2: Arrays and Loops =====
-const goals = [
+const goals: string[] = [
   "Learn responsive web design",
   "Master JavaScript DOM manipulation",
   "Understand CSS Flexbox and Grid",
@@ -120,10 +125,11 @@ const goals = [
 const goalsList = document.querySelector("#goals-list");
 
 if (goalsList) {
-  goals.forEach(function (goal) {
+  const list = goalsList;
+  goals.forEach(function (goal: string): void {
     const item = document.createElement("li");
     item.textContent = goal;
-    goalsList.appendChild(item);
+    list.appendChild(item);
   });
 } else {
   console.warn("goals-list not found on this page");
@@ -133,11 +139,11 @@ if (goalsList) {
 const themeBtn = document.querySelector("#theme-btn");
 
 if (themeBtn) {
-  themeBtn.addEventListener("click", function () {
+  themeBtn.addEventListener("click", function (): void {
     document.body.classList.toggle("dark");
 
     // Lab 10 Part 2: remember the visitor's choice
-    const isDark = document.body.classList.contains("dark");
+    const isDark: boolean = document.body.classList.contains("dark");
     storageSet("theme", isDark ? "dark" : "light");
   });
 } else {
@@ -149,25 +155,26 @@ const locationBtn = document.querySelector("#location-btn");
 const locationDisplay = document.querySelector("#location-display");
 
 if (locationBtn && locationDisplay) {
-  locationBtn.addEventListener("click", function () {
+  const display = locationDisplay;
+  locationBtn.addEventListener("click", function (): void {
     // Part 4: feature detection — older or privacy-focused browsers
     if (!("geolocation" in navigator)) {
-      locationDisplay.textContent = "Geolocation isn't supported.";
+      display.textContent = "Geolocation isn't supported.";
       return;
     }
 
-    locationDisplay.textContent = "Requesting location...";
+    display.textContent = "Requesting location...";
 
     navigator.geolocation.getCurrentPosition(
       // Success callback
-      function (position) {
+      function (position: GeolocationPosition): void {
         const lat = position.coords.latitude.toFixed(2);
         const lon = position.coords.longitude.toFixed(2);
-        locationDisplay.textContent = `You're near ${lat}, ${lon}`;
+        display.textContent = `You're near ${lat}, ${lon}`;
       },
       // Error callback — permission denied, timeout, or unavailable
-      function (error) {
-        locationDisplay.textContent = "Location access was denied.";
+      function (error: GeolocationPositionError): void {
+        display.textContent = "Location access was denied.";
         console.warn(error);
       }
     );
@@ -177,9 +184,9 @@ if (locationBtn && locationDisplay) {
 }
 
 // ===== Lab 9 Part 2 & 3: Promise + async/await =====
-function getGreetingAfterDelay() {
-  return new Promise(function (resolve) {
-    setTimeout(function () {
+function getGreetingAfterDelay(): Promise<string> {
+  return new Promise<string>(function (resolve) {
+    setTimeout(function (): void {
       resolve("Hello from the future!");
     }, 800);
   });
@@ -191,17 +198,22 @@ function getGreetingAfterDelay() {
 // });
 
 // Part 3：async/await 写法
-async function showGreeting() {
-  const message = await getGreetingAfterDelay();
+async function showGreeting(): Promise<void> {
+  const message: string = await getGreetingAfterDelay();
   console.log(message);
 }
 showGreeting();
 
-// ===== Lab 9 Part 4: Fetch a cat fact =====
+// ===== Lab 9 Part 4 / Lab 11 Part 5: Fetch a cat fact with typed response =====
+interface CatFact {
+  fact: string;
+  length: number;
+}
+
 const factBtn = document.querySelector("#fact-btn");
 const factDisplay = document.querySelector("#fact-display");
 
-async function loadFact() {
+async function loadFact(): Promise<void> {
   if (!factDisplay) return;
 
   factDisplay.textContent = "Loading...";
@@ -213,7 +225,7 @@ async function loadFact() {
       throw new Error("Server responded with an error");
     }
 
-    const data = await response.json();
+    const data: CatFact = await response.json();
     factDisplay.textContent = data.fact;
   } catch (error) {
     factDisplay.textContent = "Couldn't load a fact right now. Try again.";
@@ -227,7 +239,7 @@ if (factBtn) {
   console.warn("fact-btn not found on this page");
 }
 
-async function timeSequential() {
+async function timeSequential(): Promise<void> {
   const url = "https://catfact.ninja/fact";
   console.time("sequential");
 
@@ -238,7 +250,7 @@ async function timeSequential() {
   console.log("sequential results", a, b);
 }
 
-async function timeConcurrent() {
+async function timeConcurrent(): Promise<void> {
   const url = "https://catfact.ninja/fact";
   console.time("concurrent");
 
@@ -250,7 +262,38 @@ async function timeConcurrent() {
   console.log("concurrent results", a, b);
 }
 
-async function runTimingTests() {
+async function runTimingTests(): Promise<void> {
   await timeSequential();
   await timeConcurrent();
 }
+
+// ===== Lab 11 Part 3: deliberate type error (removed after screenshot) =====
+// let brokenLikes: number = "five"; // Type 'string' is not assignable to type 'number'
+
+// ===== Lab 11 Graduate Extension: generic save/load helpers =====
+function saveToStorage<T>(key: string, value: T): void {
+  const json = JSON.stringify(value);
+  if (json !== undefined) {
+    storageSet(key, json);
+  }
+}
+
+function loadFromStorage<T>(key: string): T | null {
+  const raw = storageGet(key);
+  if (raw === null) return null;
+  return JSON.parse(raw) as T;
+}
+
+// Demonstrate the generic helpers with two different real types.
+const demoLikes: number = 5;
+saveToStorage<number>("lab11Likes", demoLikes);
+const loadedLikes = loadFromStorage<number>("lab11Likes");
+console.log("Loaded likes:", loadedLikes);
+
+const sampleFact: CatFact = {
+  fact: "Cats sleep for around 16 hours a day.",
+  length: 37
+};
+saveToStorage<CatFact>("lab11Fact", sampleFact);
+const loadedFact = loadFromStorage<CatFact>("lab11Fact");
+console.log("Loaded fact:", loadedFact?.fact);
