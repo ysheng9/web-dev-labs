@@ -1,4 +1,4 @@
-// Ye Sheng — Lab 11
+// Ye Sheng — Lab 12
 
 /* Lab9 test code
 console.log("1. Starting");
@@ -39,10 +39,25 @@ function storageSet(key: string, value: string): void {
   }
 }
 
-// ===== Lab 10 Part 2: apply saved theme immediately on load =====
-if (storageGet("theme") === "dark") {
-  document.body.classList.add("dark");
+// ===== Lab 12 Part 4: literal union type for theme =====
+type Theme = "light" | "dark";
+
+function getStoredTheme(): Theme {
+  return storageGet("theme") === "dark" ? "dark" : "light";
+  //Testing for lab12
+  //return "blue";
 }
+
+function applyStoredTheme(): void {
+  if (getStoredTheme() === "dark") {
+    document.body.classList.add("dark");
+  } else {
+    document.body.classList.remove("dark");
+  }
+}
+
+// Apply saved theme immediately on load (replaces Lab 10 direct check)
+applyStoredTheme();
 
 // ===== Lab 7 Part 2: Variables, data types, operators, template literals =====
 const userName: string = "Ada";
@@ -57,9 +72,10 @@ interface LikeCounter {
   getLikes(): number;
 }
 
-const likeBtn = document.querySelector("#like-btn");
-const likeCount = document.querySelector("#like-count");
-const likeMessage = document.querySelector("#like-message");
+// Lab 12 Part 1: precise DOM element types via generic querySelector
+const likeBtn = document.querySelector<HTMLButtonElement>("#like-btn");
+const likeCount = document.querySelector<HTMLParagraphElement>("#like-count");
+const likeMessage = document.querySelector<HTMLParagraphElement>("#like-message");
 
 // Part 3: update display and reward message
 function updateLikeDisplay(count: number): void {
@@ -107,12 +123,24 @@ function handleLikeClick(): void {
   counter.increment();
 }
 
-// Part 4: defensive check for like button
-if (likeBtn) {
+// Lab 12 Part 1: guard both elements before using them
+if (likeBtn && likeCount) {
   likeBtn.addEventListener("click", handleLikeClick);
 } else {
-  console.warn("like-btn not found on this page");
+  console.warn("Like button or count element missing from the page");
 }
+
+// ===== Lab 12 Part 2: union types + typeof narrowing =====
+function formatLikes(value: number | string): string {
+  if (typeof value === "string") {
+    return `${parseInt(value, 10)} likes`;
+  }
+  return `${value} likes`;
+}
+
+// Confirm both a number and a numeric string are accepted
+console.log(formatLikes(7));    // "7 likes"
+console.log(formatLikes("7"));  // "7 likes"
 
 // ===== Lab 8 Part 2: Arrays and Loops =====
 const goals: string[] = [
@@ -122,7 +150,7 @@ const goals: string[] = [
   "Git" // fourth goal added in one line
 ];
 
-const goalsList = document.querySelector("#goals-list");
+const goalsList = document.querySelector<HTMLUListElement>("#goals-list");
 
 if (goalsList) {
   const list = goalsList;
@@ -135,24 +163,62 @@ if (goalsList) {
   console.warn("goals-list not found on this page");
 }
 
-// ===== Lab 7 Part 4 / Lab 8 / Lab 10 Part 2: Dark mode toggle + persistence =====
-const themeBtn = document.querySelector("#theme-btn");
+// ===== Lab 7 Part 4 / Lab 8 / Lab 10 Part 2 / Lab 12 Part 4: Dark mode toggle + persistence =====
+const themeBtn = document.querySelector<HTMLButtonElement>("#theme-btn");
 
 if (themeBtn) {
   themeBtn.addEventListener("click", function (): void {
     document.body.classList.toggle("dark");
 
-    // Lab 10 Part 2: remember the visitor's choice
+    // Lab 10 Part 2 + Lab 12 Part 4: remember the visitor's choice as a Theme
     const isDark: boolean = document.body.classList.contains("dark");
-    storageSet("theme", isDark ? "dark" : "light");
+    const nextTheme: Theme = isDark ? "dark" : "light";
+    storageSet("theme", nextTheme);
   });
 } else {
   console.warn("theme-btn not found on this page");
 }
 
-// ===== Lab 10 Part 3: Geolocation API =====
-const locationBtn = document.querySelector("#location-btn");
-const locationDisplay = document.querySelector("#location-display");
+// ===== Lab 12 Part 3: UserLocation interface + Geolocation API =====
+interface UserLocation {
+  latitude: number;
+  longitude: number;
+  accuracy?: number;
+}
+
+// ===== Lab 12 Graduate Extension: derived utility types =====
+type PartialLocation = Partial<UserLocation>;
+type FixedLocation = Readonly<Required<UserLocation>>;
+
+function demoPartialLocation(): void {
+  const empty: PartialLocation = {};
+  console.log(
+    `PartialLocation with no properties at all is valid: ${JSON.stringify(empty)}`
+  );
+}
+
+function demoFixedLocation(): void {
+  const fixed: FixedLocation = {
+    latitude: 41.88,
+    longitude: -87.63,
+    accuracy: 10,
+  };
+
+  console.log(
+    `FixedLocation value (read-only, all three properties guaranteed present): ` +
+    `${fixed.latitude} ${fixed.longitude} ${fixed.accuracy}`
+  );
+
+  // Uncomment the line below and run `npx tsc` to capture the required
+  // Readonly compiler error screenshot, then comment it back out.
+  //fixed.latitude = 50;
+}
+
+demoPartialLocation();
+demoFixedLocation();
+
+const locationBtn = document.querySelector<HTMLButtonElement>("#location-btn");
+const locationDisplay = document.querySelector<HTMLParagraphElement>("#location-display");
 
 if (locationBtn && locationDisplay) {
   const display = locationDisplay;
@@ -166,11 +232,16 @@ if (locationBtn && locationDisplay) {
     display.textContent = "Requesting location...";
 
     navigator.geolocation.getCurrentPosition(
-      // Success callback
+      // Success callback (Lab 12 Part 3: build a typed UserLocation object)
       function (position: GeolocationPosition): void {
-        const lat = position.coords.latitude.toFixed(2);
-        const lon = position.coords.longitude.toFixed(2);
-        display.textContent = `You're near ${lat}, ${lon}`;
+        const here: UserLocation = {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+          accuracy: position.coords.accuracy,
+        };
+
+        display.textContent =
+          `You're near ${here.latitude.toFixed(2)}, ${here.longitude.toFixed(2)}`;
       },
       // Error callback — permission denied, timeout, or unavailable
       function (error: GeolocationPositionError): void {
@@ -204,15 +275,16 @@ async function showGreeting(): Promise<void> {
 }
 showGreeting();
 
-// ===== Lab 9 Part 4 / Lab 11 Part 5: Fetch a cat fact with typed response =====
+// ===== Lab 9 Part 4 / Lab 11 Part 5 / Lab 12 Part 5: Fetch a cat fact with typed response =====
 interface CatFact {
   fact: string;
   length: number;
 }
 
-const factBtn = document.querySelector("#fact-btn");
-const factDisplay = document.querySelector("#fact-display");
+const factBtn = document.querySelector<HTMLButtonElement>("#fact-btn");
+const factDisplay = document.querySelector<HTMLParagraphElement>("#fact-display");
 
+// Lab 12 Part 5: explicit Promise<void> return type
 async function loadFact(): Promise<void> {
   if (!factDisplay) return;
 
