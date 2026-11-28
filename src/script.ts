@@ -1,4 +1,4 @@
-// Ye Sheng — Lab 12
+// Ye Sheng — Lab 13
 
 /* Lab9 test code
 console.log("1. Starting");

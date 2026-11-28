@@ -1,4 +1,4 @@
-<!-- Ye Sheng - Lab 12 -->
+<!-- Ye Sheng — Lab 13 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -93,22 +93,53 @@
 
       <button type="submit">Send</button>
     </form>
-    <!-- Lab 9 Part 4 -->
-      <button id="fact-btn" type="button">Get a Random Fact</button>
-      <p id="fact-display">Click the button to fetch a fact.</p>
-      
-      <button id="like-btn" type="button">Like this page</button>
-      <p id="like-count">0 likes</p>
-      <p id="like-message"></p>
-      <button id="theme-btn" type="button">Toggle dark mode</button>
 
-      <button id="location-btn" type="button">Share My Location</button>
-      <p id="location-display"></p>
+    <!-- Lab 9 Part 4 -->
+    <button id="fact-btn" type="button">Get a Random Fact</button>
+    <p id="fact-display">Click the button to fetch a fact.</p>
+      
+    <button id="like-btn" type="button">Like this page</button>
+    <p id="like-count">0 likes</p>
+    <p id="like-message"></p>
+    <button id="theme-btn" type="button">Toggle dark mode</button>
+
+    <button id="location-btn" type="button">Share My Location</button>
+    <p id="location-display"></p>
+
+    <!-- Lab 13 Part 2: Vue demo, separate from the vanilla counter above -->
+    <h2>Vue Demo (separate from the counter above)</h2>
+    <div id="vue-demo">
+      <p>{{ likes }} likes</p>
+      <button @click="increment">Like this page</button>
+      <!-- Lab 13 Part 4: declarative conditional rendering -->
+      <p v-if="likes >= 5">Thanks for all the love!</p>
+    </div>
   </main>
 
   <footer>
     <p>&copy; 2026 Ye Sheng</p>
   </footer>
+
+  <!-- Lab 13 Part 2: Vue via CDN, no build step -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+  <!-- Existing vanilla JS from Labs 7–12 -->
   <script src="dist/script.js"></script>
+
+  <!-- Lab 13 Part 2–4: create and mount the Vue app -->
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return { likes: 0 };
+      },
+      methods: {
+        increment() {
+          this.likes++;
+        }
+      }
+    }).mount("#vue-demo");
+  </script>
 </body>
 </html>
