@@ -1,4 +1,4 @@
-/* Ye Sheng — Lab 910 */
+/* Ye Sheng — Lab 14 */
 
 /* ==================== 全局样式 ==================== */
 * {
@@ -7,7 +7,7 @@
 
 body {
   font-family: Arial, sans-serif;
-  color: #222;
+  color: #222; /* 保持深灰，在浅灰背景上对比度极高 */
   max-width: 700px;
   margin: 40px auto;
   line-height: 1.6;
@@ -17,7 +17,7 @@ body {
 /* ==================== Header：吸顶定位 ==================== */
 header {
   padding: 24px;
-  background-color: #0f9488;
+  background-color: #0f766e; /* 【修改】背景由亮青 #0f9488 加深为 #0f766e，白字对比度达标 */
   color: white;
   margin-bottom: 16px;
   position: sticky;
@@ -30,24 +30,24 @@ header h1 {
 }
 
 h1 {
-  color: #0f9488;
+  color: #0f766e; /* 【修改】同步加深主题色 */
 }
 
 h2 {
   color: #2c3e50;
-  border-bottom: 2px solid #0f9488;
+  border-bottom: 2px solid #0f766e; /* 【修改】同步加深主题色 */
   padding-bottom: 5px;
 }
 
 a {
-  color: #0f9488;
-  text-decoration: none;
+  color: #0f766e; /* 【修改】链接颜色加深，在浅色背景上清晰可见 */
+  text-decoration: underline; /* 【修改】增加下划线，不仅提升对比度，也方便色弱用户区分链接 */
   font-weight: bold;
 }
 
 a:hover {
   text-decoration: underline;
-  color: #e67e22;
+  color: #b45309; /* 【修改】悬停颜色改为深橙色，对比度更好 */
 }
 
 /* ==================== 研究生扩展：移动优先 nav ==================== */
@@ -57,7 +57,7 @@ a:hover {
   flex-direction: column;
   gap: 8px;
   justify-content: center;
-  background-color: #0d3b36;
+  background-color: #0d3b36; /* 深色背景，对比度原本就很好 */
   padding: 8px;
 }
 
@@ -69,7 +69,7 @@ a:hover {
 }
 
 #main-nav a:hover {
-  background-color: #14b8a6;
+  background-color: #0f766e; /* 【修改】悬停背景由亮青改为深青，保持白字清晰 */
 }
 
 /* ==================== Lab 6：图片与徽章 ==================== */
@@ -82,7 +82,7 @@ a:hover {
   position: absolute;
   top: 8px;
   right: 8px;
-  background-color: #dc2626;
+  background-color: #dc2626; /* 深红配白字，对比度达标 */
   color: white;
   padding: 2px 8px;
   border-radius: 4px;
@@ -126,15 +126,16 @@ textarea {
 
 button {
   padding: 10px 16px;
-  background-color: #0f9488;
+  background-color: #0f766e; /* 【修改】按钮背景加深，保证白字对比度 */
   color: white;
   border: none;
   border-radius: 4px;
   cursor: pointer;
+  font-weight: bold; /* 【修改】加粗文字，提升可读性 */
 }
 
 button:hover {
-  background-color: #14b8a6;
+  background-color: #0b5c56; /* 【修改】悬停颜色进一步加深，避免过亮 */
 }
 
 /* ==================== 其他 ==================== */
@@ -183,9 +184,14 @@ footer {
   }
 }
 
+/* ==================== 暗黑模式 (Dark Mode) ==================== */
 body.dark {
   background-color: #111827;
   color: #f1f5f9;
+}
+
+body.dark h1 {
+  color: #5eead4; /* 暗黑模式下用亮青色保证对比度 */
 }
 
 body.dark h2 {
@@ -203,3 +209,7 @@ body.dark thead {
   color: #111827;              /* 表头文字变黑 */
 }
 
+/* 暗黑模式下的链接颜色调整，避免看不清 */
+body.dark a {
+  color: #5eead4;
+}
