@@ -340,7 +340,7 @@ async function runTimingTests(): Promise<void> {
 }
 
 // ===== Lab 11 Part 3: deliberate type error (removed after screenshot) =====
- let brokenLikes: number = "five"; // Type 'string' is not assignable to type 'number'
+// let brokenLikes: number = "five"; // Type 'string' is not assignable to type 'number'
 
 // ===== Lab 11 Graduate Extension: generic save/load helpers =====
 function saveToStorage<T>(key: string, value: T): void {
